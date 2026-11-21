@@ -14,6 +14,14 @@ services:
     environment:
       - GBS_USER=${GBS_USER}
       - GBS_PASSWORD=${GBS_PASSWORD}
+
+      - WIX_API_URL=${WIX_API_URL}
+      - WIX_ACCOUNT_ID=${WIX_ACCOUNT_ID}
+      - WIX_SITE_ID=${WIX_SITE_ID}
+      - WIX_API_KEY=${WIX_API_KEY}
+
+      - AVW_SKP_API_URL=${AVW_SKP_API_URL}
+
 #    deploy:
 #      resources:
 #        reservations:

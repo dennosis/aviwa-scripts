@@ -229,6 +229,7 @@ async def iter_paginate(page: Page, paginate: UIPaginate):
     for page_idx in paginate_state.pages:
         yield page_idx
         paginate_state = await trigger_next_page(page, paginate, paginate_state)
+        await asyncio.sleep(5)
 
 
 async def iter_rows_table(page: Page, table: UITable):

@@ -21,4 +21,5 @@
     "notebook.formatOnSave.enabled": true,
     "notebook.defaultFormatter": "charliermarsh.ruff",
     "debug.inlineValues": "on",
+    "python.terminal.useEnvFile": true,
 }
