@@ -73,6 +73,7 @@ async def create_or_update(
     checker_field_name: Optional[str] = "id",
     url_params: Optional[Dict[str, str]] = None,
     is_modal: bool = False,
+    ignore_disabled: bool = False,
 ):
     if match is None:
         match = subdict(data, ["name"])
@@ -81,11 +82,19 @@ async def create_or_update(
 
     if is_modal:
         entity_proc = UiEntityWithListingModalProcessor(
-            page, file_mapping, url_params, custom_fill=custom_fill
+            page,
+            file_mapping,
+            url_params,
+            custom_fill=custom_fill,
+            ignore_disabled=ignore_disabled,
         )
     else:
         entity_proc = UiEntityWithListingProcessor(
-            page, file_mapping, url_params, custom_fill=custom_fill
+            page,
+            file_mapping,
+            url_params,
+            custom_fill=custom_fill,
+            ignore_disabled=ignore_disabled,
         )
 
     field = find_field(

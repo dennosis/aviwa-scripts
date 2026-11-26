@@ -41,6 +41,7 @@ class UiEntityWithListingProcessor:
         ui_mapping_path: Union[str | Path],
         url_params: Optional[Dict[str, str]] = None,
         custom_fill: Optional[CustomFill] = None,
+        ignore_disabled: bool = False,
     ):
         self.page = page
         self.ui_entity = get_ui_entity_with_listing(ui_mapping_path)
@@ -60,6 +61,8 @@ class UiEntityWithListingProcessor:
                 f"URL possui parâmetros não preenchidos: {', '.join(unfilled_params)}. "
             )
 
+        self.ignore_disabled = ignore_disabled
+
     async def redirect_to_page(self):
         await redirect_to_url_and_wait_element_show(
             self.page, self.url, self.ui_entity.element
@@ -76,7 +79,12 @@ class UiEntityWithListingProcessor:
         await self.redirect_to_page()
         await trigger_global_action(self.page, self.ui_entity, "create")
         await submit_form_on_page(
-            self.page, self.ui_entity.form, data, "save", self.custom_fill
+            self.page,
+            self.ui_entity.form,
+            data,
+            "save",
+            self.custom_fill,
+            ignore_disabled=self.ignore_disabled,
         )
 
     async def update_item(
@@ -95,7 +103,12 @@ class UiEntityWithListingProcessor:
             match_type,
         )
         await submit_form_on_page(
-            self.page, self.ui_entity.form, data, "save", self.custom_fill
+            self.page,
+            self.ui_entity.form,
+            data,
+            "save",
+            self.custom_fill,
+            ignore_disabled=self.ignore_disabled,
         )
 
 
@@ -104,7 +117,13 @@ class UiEntityWithListingModalProcessor(UiEntityWithListingProcessor):
         await self.redirect_to_page()
         await trigger_global_action(self.page, self.ui_entity, "create")
         await wait_element_show(self.page, self.ui_entity.form.element)
-        await fill_ui_form(self.page, self.ui_entity.form, data, self.custom_fill)
+        await fill_ui_form(
+            self.page,
+            self.ui_entity.form,
+            data,
+            self.custom_fill,
+            ignore_disabled=self.ignore_disabled,
+        )
         await trigger_global_action(self.page, self.ui_entity, "save_modal_form")
 
     async def update_item(
@@ -123,5 +142,11 @@ class UiEntityWithListingModalProcessor(UiEntityWithListingProcessor):
             match_type,
         )
         await wait_element_show(self.page, self.ui_entity.form.element)
-        await fill_ui_form(self.page, self.ui_entity.form, data, self.custom_fill)
+        await fill_ui_form(
+            self.page,
+            self.ui_entity.form,
+            data,
+            self.custom_fill,
+            ignore_disabled=self.ignore_disabled,
+        )
         await trigger_global_action(self.page, self.ui_entity, "save_modal_form")

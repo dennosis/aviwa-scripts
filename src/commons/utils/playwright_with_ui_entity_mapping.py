@@ -412,11 +412,16 @@ async def get_options_from_select(
     return [ScrapingSelectOption(**opt) for opt in options_dict]
 
 
+async def _should_skip(element: Locator, ignore_disabled: bool) -> bool:
+    return ignore_disabled and await element.is_disabled()
+
+
 async def fill_ui_form(
     page: Page,
     ui_form: UIForm,
     data: Dict[str, Union[str, float, int, bool, Path, List[Path], Any]],
     custom_fill: Optional[CustomFill] = None,
+    ignore_disabled: bool = False,
 ) -> bool:
 
     form_selector = _build_selector(ui_form.element)
@@ -435,26 +440,17 @@ async def fill_ui_form(
     for field_id, field_value in data.items():
         field_m = fields_map[field_id]
 
-        if field_m.type in [
-            "text",
-            "password",
-            "hidden",
-            "textarea",
-        ]:
+        if field_m.type in ["text", "password", "hidden", "textarea"]:
             if not isinstance(field_value, str):
                 raise ValueError(f"O campo {field_id} possui valor inválido.")
 
-            if field_m.type == "textarea":
-                text_element = form_element.locator(
-                    f"textarea[name='{field_m.name}']"
-                ).first
-
-            else:
-                text_element = form_element.locator(
-                    f"input[name='{field_m.name}']"
-                ).first
+            tag = "textarea" if field_m.type == "textarea" else "input"
+            text_element = form_element.locator(f"{tag}[name='{field_m.name}']").first
 
             await check_exist_element(text_element, field_m.name)
+
+            if await _should_skip(text_element, ignore_disabled):
+                continue
 
             input_type = await text_element.get_attribute("type")
             if input_type == "hidden":
@@ -472,20 +468,31 @@ async def fill_ui_form(
         elif field_m.type == "number":
             if not isinstance(field_value, (int, float)):
                 raise ValueError(f"O campo {field_id} possui valor inválido.")
+
             number_element = form_element.locator(f"input[name='{field_m.name}']").first
             await check_exist_element(number_element, field_m.name)
+
+            if await _should_skip(number_element, ignore_disabled):
+                continue
+
             await number_element.fill(str(field_value))
 
         elif field_m.type == "select":
             if not isinstance(field_value, str):
                 raise ValueError(f"O campo {field_id} possui valor inválido.")
+
             select_element = form_element.locator(
                 f"select[name='{field_m.name}']"
             ).first
             await check_exist_element(select_element, field_m.name)
+
+            if await _should_skip(select_element, ignore_disabled):
+                continue
+
             select_options = await get_options_from_select(select_element)
             if len(select_options) == 0:
                 raise ValueError(f"O campo {field_id} não possui opções.")
+
             if field_value in [opt.value for opt in select_options]:
                 option_to_select = field_value
             else:
@@ -518,6 +525,9 @@ async def fill_ui_form(
             file_element = form_element.locator(f"input[name='{field_m.name}']").first
             await check_exist_element(file_element, field_m.name)
 
+            if await _should_skip(file_element, ignore_disabled):
+                continue
+
             is_multiple = await file_element.get_attribute("multiple")
             if is_multiple is None and len(paths) > 1:
                 raise ValueError(f"O campo {field_id} não aceita múltiplos arquivos.")
@@ -527,8 +537,13 @@ async def fill_ui_form(
         elif field_m.type == "checkbox":
             if not isinstance(field_value, bool):
                 raise ValueError(f"O campo {field_id} possui valor inválido.")
+
             check_element = form_element.locator(f"input[name='{field_m.name}']").first
             await check_exist_element(check_element, field_m.name)
+
+            if await _should_skip(check_element, ignore_disabled):
+                continue
+
             if field_value:
                 await check_element.check()
             else:
@@ -542,6 +557,8 @@ async def fill_ui_form(
                 f"O preenchimento para {field_m.type} não foi implementado."
             )
 
+    return True
+
 
 async def submit_form_on_page(
     page: Page,
@@ -549,8 +566,11 @@ async def submit_form_on_page(
     data: Dict[str, Any],
     id: str,
     custom_fill: Optional[CustomFill] = None,
+    ignore_disabled: bool = False,
 ):
-    await fill_ui_form(page, ui_form, data, custom_fill)
+    await fill_ui_form(
+        page, ui_form, data, custom_fill, ignore_disabled=ignore_disabled
+    )
 
     await trigger_form_action(page, ui_form, id)
 
