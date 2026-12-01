@@ -6,6 +6,7 @@ from commons.consts.environment import WixConsts
 
 
 def get_products(
+    api_url: str = WixConsts.API_URL,
     api_key: str = WixConsts.API_KEY,
     site_id: str = WixConsts.SITE_ID,
     limit: int = 100,
@@ -27,7 +28,7 @@ def get_products(
     Returns:
         Dict com campos `products` (list) e `metadata` (paginação).
     """
-    url = f"{WixConsts.WIX_API_BASE}/stores/v1/products/query"
+    url = f"{api_url}/stores/v1/products/query"
 
     headers = {
         "Content-Type": "application/json",
@@ -56,9 +57,10 @@ def get_products(
 
 
 def get_all_products(
+    api_url: str = WixConsts.API_URL,
     api_key: str = WixConsts.API_KEY,
     site_id: str = WixConsts.SITE_ID,
-) -> list:
+) -> list[dict]:
     """
     Itera todas as páginas e retorna a lista completa de produtos.
     """
@@ -68,7 +70,7 @@ def get_all_products(
 
     while True:
         try:
-            data = get_products(api_key, site_id, limit=limit, offset=offset)
+            data = get_products(api_url, api_key, site_id, limit=limit, offset=offset)
         except Exception as e:
             print(f"Erro ao buscar produtos no offset {offset}: {e}")
             break
