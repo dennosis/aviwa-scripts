@@ -90,7 +90,7 @@ def create_swept_frame_in_skp_file(
     width: float,
     height: float,
     name: str,
-    profile: list[tuple[float, float]] = None,
+    profile: list[tuple[float, float]] | None = None,
     output_path: str = "file.skp",
 ) -> bool:
 
